@@ -4,15 +4,22 @@ from app.scraper.resume_parser import (
     extract_years_of_experience,
     extract_education_level,
     extract_certifications,
-    extract_contact_info
+    extract_contact_info,
+    detect_domain
 )
 
 def test_extract_skills():
     text = "experienced with aws kubernetes docker terraform python"
     skills = extract_skills(text)
-    assert "aws" in skills
-    assert "kubernetes" in skills
-    assert "docker" in skills
+    assert "aws" in skills["all_skills"]
+    assert "kubernetes" in skills["all_skills"]
+    assert "docker" in skills["all_skills"]
+
+def test_extract_skills_by_domain():
+    text = "machine learning tensorflow pytorch nlp hugging face"
+    skills = extract_skills(text, domain="data_ml_ai")
+    assert "data_ml_ai" in skills["by_domain"]
+    assert len(skills["primary_domain_skills"]) > 0
 
 def test_extract_years_of_experience():
     text = "5 years of experience in devops"
@@ -40,3 +47,12 @@ def test_extract_contact_info():
     assert contact["has_email"] == True
     assert contact["has_linkedin"] == True
     assert contact["has_github"] == True
+
+def test_detect_domain_devops():
+    assert detect_domain("DevOps Engineer") == "devops_cloud"
+
+def test_detect_domain_ml():
+    assert detect_domain("Machine Learning Engineer") == "data_ml_ai"
+
+def test_detect_domain_security():
+    assert detect_domain("Cybersecurity Analyst") == "cybersecurity"
